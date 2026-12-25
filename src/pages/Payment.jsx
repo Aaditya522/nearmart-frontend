@@ -2,7 +2,7 @@ import React from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import "../styles/OrderSummary.css";
 
-const API_URL = process.env.REACT_APP_API_URL;
+import API_URL from "../config/api";
 
 
 // const Payment = () => {

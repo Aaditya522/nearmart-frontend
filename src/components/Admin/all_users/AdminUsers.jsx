@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import "./AdminUsers.css";
 import { useNavigate } from "react-router-dom";
-const API_URL = process.env.REACT_APP_API_URL;
+import API_URL from "../../../config/api";
 
 const AdminUsers = () => {
 

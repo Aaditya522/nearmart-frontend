@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Navigate } from "react-router-dom";
-const API_URL = process.env.REACT_APP_API_URL;
+import API_URL from "../../config/api";
 
 
 function ProtectedRoute({ element, allowedRoles }) {

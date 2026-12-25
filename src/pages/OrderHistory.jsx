@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import "../styles/OrderHistory.css";
 import NavBar from "../components/common/NavBar/NavBar";
 import Footer from "../components/common/Footer/Footer";
-const API_URL = process.env.REACT_APP_API_URL;
+import API_URL from "../config/api";
 
 const OrderHistory = () => {
   const [orders, setOrders] = useState([]);

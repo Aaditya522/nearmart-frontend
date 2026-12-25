@@ -6,7 +6,7 @@ import Footer from "../components/common/Footer/Footer.jsx";
 
 import Products from "../components/Customer/Products.jsx";
 import NearbyRetailers from "../components/Customer/NearbyRetailers.jsx";
-const API_URL = process.env.REACT_APP_API_URL;
+import API_URL from "../config/api";
 
 
 

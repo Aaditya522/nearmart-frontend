@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./AddRetailer.css";
-const API_URL = process.env.REACT_APP_API_URL;
+import API_URL from "../../../config/api";
 
 const Signup = () => {
   const navigate = useNavigate();

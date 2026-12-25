@@ -7,7 +7,7 @@ import Footer from "../components/common/Footer/Footer.jsx";
 
 import FilteredProducts from "../components/Customer/FilteredProducts";
 import NearbyRetailers from "../components/Customer/NearbyRetailers";
-const API_URL = process.env.REACT_APP_API_URL;
+import API_URL from "../config/api";
 
 
 const Home2 = () => {

@@ -5,7 +5,7 @@ import AddNewProduct from "../components/Retailer/AddNewProduct/AddNewProduct.js
 import RetailerProducts from "../components/Retailer/RetailerProducts/RetailerProducts.jsx";
 import RetailerOrders from "../components/Retailer/RetailerOrders/RetailerOrders.jsx";
 import { useNavigate } from "react-router-dom";
-const API_URL = process.env.REACT_APP_API_URL;
+import API_URL from "../config/api";
 
 
 

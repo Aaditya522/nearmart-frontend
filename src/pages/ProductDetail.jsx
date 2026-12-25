@@ -5,7 +5,7 @@ import "../styles/ProductDetail.css";
 
 import Navbar from "../components/common/NavBar/NavBar.jsx";
 import Footer from "../components/common/Footer/Footer.jsx";
-const API_URL = process.env.REACT_APP_API_URL;
+import API_URL from "../config/api";
 
 
 

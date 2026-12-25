@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import NavBar from "../components/common/NavBar/NavBar";
 import Footer from "../components/common/Footer/Footer";
 import "../styles/Cart.css";
-const API_URL = process.env.REACT_APP_API_URL;
+import API_URL from "../config/api";
 
 
 const Cart = () => {
