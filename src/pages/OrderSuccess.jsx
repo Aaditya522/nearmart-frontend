@@ -35,6 +35,7 @@ const OrderSuccess = () => {
               border: "1px solid #ccc",
               borderRadius: "6px",
               background: "#191616ff",
+              color: "#fff",
               cursor: "pointer",
             }}> View Cart </button>
         </div>

@@ -8,7 +8,6 @@ const AdminUsers = () => {
   const navigate = useNavigate();
 
 
-  const [users, setUsers] = useState([]);
   const [blockedUsers, setBlockedUsers] = useState([]);
   const [unblockedUsers, setUnblockedUsers] = useState([]); //Retailers
   const [blockedNormalUsers, setBlockedNormalUsers] = useState([]);
@@ -24,10 +23,15 @@ const AdminUsers = () => {
   // Load all users from backend
   const fetchUsers = async () => {
     try {
-      const res = await fetch(`${API_URL}/api/users`);
+      const res = await fetch(`${API_URL}/api/users`, {
+        credentials: "include",
+      });
       const data = await res.json();
 
-      setUsers(data); //allUsers;
+      if (!res.ok || !Array.isArray(data)) {
+        console.error("Failed to load users:", data);
+        return;
+      }
 
       const unblocked = data.filter(u => !u.block && u.role === "retailer");
       setUnblockedUsers(unblocked); //unblocked users;
@@ -82,8 +86,15 @@ const AdminUsers = () => {
 
   async function fetchRequests() {
     try {
-      const res = await fetch(`${API_URL}/api/pendingRetailers`);
+      const res = await fetch(`${API_URL}/api/pendingRetailers`, {
+        credentials: "include",
+      });
       const data = await res.json();
+
+      if (!res.ok || !Array.isArray(data)) {
+        console.error("Failed to load requests:", data);
+        return;
+      }
 
       setPendingRequests(data);
 
@@ -111,8 +122,9 @@ const AdminUsers = () => {
       const result = await res.json();
       alert(result.message);
 
-      // Refresh user list after update
+      // Refresh lists after update
       fetchRequests();
+      fetchUsers();
     } catch (error) {
       console.error("Error updating user", error);
     }
@@ -130,8 +142,9 @@ const AdminUsers = () => {
       const result = await res.json();
       alert(result.message);
 
-      // Refresh user list after update
+      // Refresh lists after update
       fetchRequests();
+      fetchUsers();
     } catch (error) {
       console.error("Error updating user", error);
     }
@@ -146,6 +159,10 @@ const AdminUsers = () => {
         credentials: "include",
       });
       const data = await res.json();
+      if (!res.ok || !Array.isArray(data)) {
+        console.error("Failed to fetch orders:", data);
+        return;
+      }
       setOrders(data);
       setTotalOrders(data.length);
     } catch (err) {

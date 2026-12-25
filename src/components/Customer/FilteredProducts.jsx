@@ -12,20 +12,21 @@ const FilteredProducts = () => {
   const [search, setSearch] = useState("");
 
   // ================= Fetch products for selected retailer =================
-  const loadProducts = async () => {
-    try {
-      const res = await fetch(`${API_URL}/filteredproducts/${retailerId}`,
-        { credentials: "include" }
-      );
-
-      const data = await res.json();
-      setProducts(data);
-    } catch (err) {
-      console.error("Failed to fetch retailer products:", err);
-    }
-  };
-
   useEffect(() => {
+    const loadProducts = async () => {
+      try {
+        const res = await fetch(`${API_URL}/filteredproducts/${retailerId}`,
+          { credentials: "include" }
+        );
+
+        const data = await res.json();
+        setProducts(Array.isArray(data) ? data : []);
+      } catch (err) {
+        console.error("Failed to fetch retailer products:", err);
+        setProducts([]);
+      }
+    };
+
     if (retailerId) {
       loadProducts();
     }

@@ -84,6 +84,11 @@ const Cart = () => {
 
             const data = await res.json();
 
+            if (!res.ok) {
+                alert(data.message || "Failed to update quantity");
+                return;
+            }
+
             setProducts((prev) =>
                 prev.map((item) =>
                     item._id === cartId
@@ -196,7 +201,7 @@ const Cart = () => {
 
             <h1>Your Cart</h1>
 
-            {retailerName ? (<h2 style={{ marginLeft: "20px" }}>Shop: {retailerName}</h2>) : <h2></h2>}
+            {retailerName && <h2 style={{ marginLeft: "20px" }}>Shop: {retailerName}</h2>}
 
             <div className="cart-container">
                 {/* ================= Cart List ================= */}

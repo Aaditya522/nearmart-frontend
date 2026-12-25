@@ -112,7 +112,7 @@ const RetailerDashboard = () => {
           {/* SIDEBAR */}
           <div className="retailer-sidebar">
             <div className="retailer-sidebar-logo">
-              <img src="/nearmart_logo.png" className="retailer-logo-icon" />
+              <img src="/nearmart_logo.png" alt="NearMART" className="retailer-logo-icon" />
             </div>
 
             <nav className="retailer-menu">
@@ -148,13 +148,19 @@ const RetailerDashboard = () => {
                     navigate("/login");
                   } else {
                     try {
-                      await fetch(`${API_URL}/logout`, {
+                      const res = await fetch(`${API_URL}/logout`, {
                         method: "POST",
                         credentials: "include",
                       });
 
-                      alert("Logged out successfully.");
-                      setAuthStatus("login");
+                      if (res.ok) {
+                        alert("Logged out successfully.");
+                        setAuthStatus("login");
+                        navigate("/login");
+                      } else {
+                        const data = await res.json().catch(() => ({}));
+                        alert(data.message || "Logout failed");
+                      }
                     } catch (err) {
                       console.error("Logout failed", err);
                     }
@@ -189,7 +195,7 @@ const RetailerDashboard = () => {
 
               {!loading && userData && (
                 <div className="profile-content">
-                  <img src = {`${API_URL}/uploads/${userData.shopImage}`} />
+                  <img src={`${API_URL}/uploads/${userData.shopImage}`} alt={userData.shopName || userData.name || "Shop"} />
                   <h3>{userData.name}</h3>
                   <p><strong>Email:</strong> {userData.email}</p>
                   <p><strong>Phone:</strong> {userData.phone}</p>

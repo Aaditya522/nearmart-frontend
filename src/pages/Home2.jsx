@@ -14,23 +14,28 @@ const Home2 = () => {
     const [retailer, setRetailer] = useState(null);
     const { retailerId } = useParams();
 
-    const retailerDetails = async () => {
-        try {
-            const res = await fetch(`${API_URL}/retailerDetails/${retailerId}`,
-                {credentials: "include"}
-            );
-            console.log("Status:", res.status);
-
-            const data = await res.json();
-            console.log("Retailer API response:", data);
-
-            setRetailer(data);
-        } catch (err) {
-            console.error("Fetch error:", err);
-        }
-    };
-
     useEffect(() => {
+        const retailerDetails = async () => {
+            try {
+                const res = await fetch(`${API_URL}/retailerDetails/${retailerId}`,
+                    {credentials: "include"}
+                );
+                console.log("Status:", res.status);
+
+                const data = await res.json();
+                console.log("Retailer API response:", data);
+
+                if (!res.ok) {
+                    setRetailer(null);
+                    return;
+                }
+
+                setRetailer(data);
+            } catch (err) {
+                console.error("Fetch error:", err);
+            }
+        };
+
         if (retailerId) {
             retailerDetails();
         }

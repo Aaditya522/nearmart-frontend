@@ -28,6 +28,12 @@ export default function ProductDetail() {
 
                 const data = await res.json();
 
+                if (!res.ok) {
+                    setProduct(null);
+                    setRetailer(null);
+                    return;
+                }
+
                 setProduct(data.product);
                 setRetailer(data.retailer);
                 setSize(data.product?.sizeOptions?.[0] || null);
@@ -44,7 +50,7 @@ export default function ProductDetail() {
 
     const addCart = async (id) => {
         try {
-            const res = await fetch("http://localhost:5000/addCart", {
+            const res = await fetch(`${API_URL}/addCart`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 credentials: "include",
@@ -120,7 +126,7 @@ export default function ProductDetail() {
 
                             <div className="retailer-card">
 
-                                <img src={`http://localhost:5000/uploads/${retailer.shopImage}`} alt={retailer.shopName} className="retailer-image" />
+                                <img src={`${API_URL}/uploads/${retailer.shopImage}`} alt={retailer.shopName} className="retailer-image" />
 
                                 <div className="retailer-info">
                                     <h3>{retailer.shopName}</h3>

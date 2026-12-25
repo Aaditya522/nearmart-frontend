@@ -21,21 +21,18 @@ const Products = () => {
         credentials: "include",
       });
       const data = await res.json();
-      setProducts(data);
+      setProducts(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error("Failed to fetch products:", err);
+      setProducts([]);
     }
   };
 
   useEffect(() => {
-    loadProducts();
-  }, []);
-
-  useEffect(() => {
-  if (search.trim() === "") {
-    loadProducts();
-  }
-}, [search]);
+    if (search.trim() === "") {
+      loadProducts();
+    }
+  }, [search]);
 
 
   // ================= Search nearby products =================
@@ -48,12 +45,12 @@ const Products = () => {
     try {
       setLoading(true);
 
-      const res = await fetch(`${API_URL}/products/search?query=${search}`,
+      const res = await fetch(`${API_URL}/products/search?query=${encodeURIComponent(search)}`,
         { credentials: "include" }
       );
 
       const data = await res.json();
-      setProducts(data);
+      setProducts(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error("Search failed:", err);
     } finally {

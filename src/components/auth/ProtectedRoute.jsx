@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Navigate } from "react-router-dom";
 const API_URL = process.env.REACT_APP_API_URL;
 
@@ -9,6 +9,7 @@ function ProtectedRoute({ element, allowedRoles }) {
     isAuthenticated: false,
     role: null,
   });
+  const alertedRef = useRef(false);
 
   useEffect(() => {
     fetch(`${API_URL}/me`, {
@@ -33,11 +34,17 @@ function ProtectedRoute({ element, allowedRoles }) {
       });
   }, []);
 
+  useEffect(() => {
+    if (!auth.loading && !auth.isAuthenticated && !alertedRef.current) {
+      alertedRef.current = true;
+      alert("You need to Login to perform any activity.");
+    }
+  }, [auth.loading, auth.isAuthenticated]);
+
   if (auth.loading) return <p>Loading...</p>;
 
 
   if (!auth.isAuthenticated) {
-    alert("You need to Login to perform any activity.");
     return <Navigate to="/login" replace />;
   }
 

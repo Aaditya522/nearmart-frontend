@@ -7,7 +7,7 @@ const API_URL = process.env.REACT_APP_API_URL;
 
 
 const NavBar = () => {
-
+  const navigate = useNavigate();
   const [authStatus, setAuthStatus] = useState("login");
 
   function checkLogInOut() {
@@ -15,51 +15,48 @@ const NavBar = () => {
       method: "GET",
       credentials: "include",
     })
-      .then(res => res.json())
-      .then(data => {
-        if (data.message === "Not logged in") {
+      .then((res) => {
+        if (!res.ok) {
           setAuthStatus("login");
-          navigate("/login")
+          return null;
         }
-        else if (data.message === "User authenticated successfully") {
+        return res.json();
+      })
+      .then((data) => {
+        if (data && data.message === "User authenticated successfully") {
           setAuthStatus("logout");
         }
       })
-      .catch(err => console.log(err));
-  };
+      .catch((err) => console.log(err));
+  }
 
-  function checkRole(){
-    const res = fetch(`${API_URL}/me`, {
+  function checkRole() {
+    fetch(`${API_URL}/me`, {
       method: "GET",
       credentials: "include",
     })
-      .then(res => res.json())
-      .then(data => {
+      .then((res) => res.json())
+      .then((data) => {
         if (data.message === "Not logged in") {
-          navigate("/")
-        }
-        else if (data.message === "User authenticated successfully") {
-          if(data.role === "retailer"){
+          navigate("/");
+        } else if (data.message === "User authenticated successfully") {
+          if (data.role === "retailer") {
             navigate("/retailerDashboard");
           }
-          if(data.role === "admin"){
+          if (data.role === "admin") {
             navigate("/adminDashboard");
           }
-          if(data.role === "user"){
+          if (data.role === "user") {
             navigate("/home");
           }
         }
       })
-      .catch(err => console.log(err));
-  };
+      .catch((err) => console.log(err));
+  }
 
-
-useEffect(() => {
-  checkLogInOut();
-}, [authStatus]);
-
-
-const navigate = useNavigate();
+  useEffect(() => {
+    checkLogInOut();
+  }, []);
 
 return (
   <div className="promo-banner">
@@ -84,8 +81,14 @@ return (
                 credentials: "include"
               });
 
-              alert("logged out Succesful.");
-              setAuthStatus("login");
+              if (res.ok) {
+                alert("logged out Succesful.");
+                setAuthStatus("login");
+                navigate("/login");
+              } else {
+                const data = await res.json().catch(() => ({}));
+                alert(data.message || "Logout failed");
+              }
 
             } catch (err) {
               console.error("Logout failed", err);
