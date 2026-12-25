@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import "./Products.css";
 import API_URL from "../../config/api";
-
+import "./Products.css";
 
 const FilteredProducts = () => {
   const navigate = useNavigate();
@@ -10,14 +9,14 @@ const FilteredProducts = () => {
 
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState("");
+  const [feedback, setFeedback] = useState("");
 
-  // ================= Fetch products for selected retailer =================
   useEffect(() => {
     const loadProducts = async () => {
       try {
-        const res = await fetch(`${API_URL}/filteredproducts/${retailerId}`,
-          { credentials: "include" }
-        );
+        const res = await fetch(`${API_URL}/filteredproducts/${retailerId}`, {
+          credentials: "include",
+        });
 
         const data = await res.json();
         setProducts(Array.isArray(data) ? data : []);
@@ -32,17 +31,21 @@ const FilteredProducts = () => {
     }
   }, [retailerId]);
 
-  // ================= Frontend search filter =================
   const filteredProducts = useMemo(() => {
     if (!search.trim()) return products;
 
-    return products.filter((p) =>
-      p.productName.toLowerCase().includes(search.toLowerCase()) ||
-      p.category?.toLowerCase().includes(search.toLowerCase())
+    return products.filter(
+      (p) =>
+        p.productName?.toLowerCase().includes(search.toLowerCase()) ||
+        p.category?.toLowerCase().includes(search.toLowerCase())
     );
   }, [products, search]);
 
-  // ================= Cart =================
+  const showToast = (msg) => {
+    setFeedback(msg);
+    setTimeout(() => setFeedback(""), 2600);
+  };
+
   const addCart = async (id) => {
     try {
       const res = await fetch(`${API_URL}/addCart`, {
@@ -53,89 +56,78 @@ const FilteredProducts = () => {
       });
 
       const result = await res.json();
-      alert(result.message);
+      showToast(result.message || (res.ok ? "Added to cart" : "Could not add item"));
     } catch (err) {
       console.error("Error adding to cart:", err);
+      showToast("Network error while adding to cart");
     }
   };
 
-  const openProduct = (productId) => {
-    navigate(`/productDetail/${productId}`);
-  };
-
   return (
-    <div className="products-container">
-
-      {/* ================= Search Bar (Frontend Filter) ================= */}
-      <div className="products-search-retailer">
-        <h3>Search with name:</h3>
+    <div className="nm-catalog-wrapper">
+      <div className="nm-search-bar">
+        <span>🔍</span>
         <input
           type="text"
-          placeholder="Search products..."
+          placeholder="Search inside this shop..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
       </div>
 
-      {filteredProducts.length === 0 && (
-        <p>No products available</p>
+      {filteredProducts.length === 0 ? (
+        <div className="nm-empty-state">
+          <h3>No products available</h3>
+          <p>This shop hasn't listed matching products yet.</p>
+        </div>
+      ) : (
+        <div className="nm-products-grid">
+          {filteredProducts.map((p) => {
+            const outOfStock = p.quantity !== undefined && p.quantity <= 0;
+            return (
+              <article
+                className="nm-product-card"
+                key={p._id}
+                onClick={() => navigate(`/productDetail/${p._id}`)}
+              >
+                <div className="nm-product-img-wrap">
+                  {p.category && (
+                    <span className="nm-product-cat-badge">{p.category}</span>
+                  )}
+                  {p.imageUrl ? (
+                    <img src={p.imageUrl} alt={p.productName} />
+                  ) : (
+                    <span>No Image</span>
+                  )}
+                </div>
+
+                <div className="nm-product-body">
+                  <h3 className="nm-product-title">{p.productName}</h3>
+                  <span className={`nm-product-stock ${outOfStock ? "out" : ""}`}>
+                    {outOfStock ? "Out of stock" : "In stock"}
+                  </span>
+
+                  <div className="nm-product-footer">
+                    <span className="nm-product-price">₹{p.price}</span>
+                    <button
+                      className="nm-add-cart-btn"
+                      disabled={outOfStock}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        addCart(p._id);
+                      }}
+                    >
+                      {outOfStock ? "Sold Out" : "+ Add"}
+                    </button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       )}
 
-      <div className="products">
-        {filteredProducts.map((p) => (
-          <div
-            className="product_card"
-            key={p._id}
-            onClick={() => openProduct(p._id)}
-          >
-            <div className="product_image_container">
-              {p.imageUrl ? (
-                <img
-                  src={p.imageUrl}
-                  alt={p.productName}
-                  className="image"
-                />
-              ) : (
-                "No Image"
-              )}
-            </div>
-
-            <div className="product_title">
-              <span>{p.productName}</span>
-            </div>
-
-            <div className="product_action">
-              <div className="product_price">
-                <span>₹{p.price}/-</span>
-              </div>
-
-              <button
-                className="product_cart-button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  addCart(p._id);
-                }}
-              >
-                <svg
-                  className="product_cart-icon"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"
-                    strokeLinejoin="round"
-                    strokeLinecap="round"
-                  />
-                </svg>
-                <span>Add to cart</span>
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
+      {feedback && <div className="nm-cart-feedback">{feedback}</div>}
     </div>
   );
 };

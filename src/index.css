@@ -1,13 +1,184 @@
+:root {
+  --nm-bg: #f8fafc;
+  --nm-surface: #ffffff;
+  --nm-surface-muted: #f1f5f9;
+  --nm-border: #e2e8f0;
+  --nm-border-strong: #cbd5e1;
+
+  --nm-ink: #0f172a;
+  --nm-ink-secondary: #334155;
+  --nm-muted: #64748b;
+
+  --nm-primary: #6d28d9;
+  --nm-primary-hover: #5b21b6;
+  --nm-primary-soft: #ede9fe;
+  --nm-primary-ring: rgba(109, 40, 217, 0.22);
+
+  --nm-accent: #7c3aed;
+  --nm-success: #059669;
+  --nm-success-soft: #d1fae5;
+  --nm-warning: #d97706;
+  --nm-warning-soft: #fef3c7;
+  --nm-danger: #dc2626;
+  --nm-danger-soft: #fee2e2;
+
+  --nm-radius-sm: 8px;
+  --nm-radius: 12px;
+  --nm-radius-lg: 16px;
+  --nm-radius-xl: 20px;
+
+  --nm-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --nm-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  --nm-shadow-md: 0 10px 28px rgba(15, 23, 42, 0.09);
+
+  --nm-nav-height: 68px;
+  --nm-bottom-bar-height: 64px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  padding: 0;
+  background-color: var(--nm-bg);
+  color: var(--nm-ink);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
+}
+
+/* Shared reusable utility states */
+.nm-page-shell {
+  min-height: calc(100vh - var(--nm-nav-height));
+  padding-bottom: calc(var(--nm-bottom-bar-height) + 28px);
+}
+
+.nm-container {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px 20px;
+}
+
+.nm-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: var(--nm-radius-sm);
+  background: var(--nm-primary);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+}
+
+.nm-btn-primary:hover {
+  background: var(--nm-primary-hover);
+  box-shadow: 0 6px 16px rgba(109, 40, 217, 0.25);
+}
+
+.nm-btn-primary:active {
+  transform: scale(0.98);
+}
+
+.nm-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.nm-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid var(--nm-border-strong);
+  border-radius: var(--nm-radius-sm);
+  background: var(--nm-surface);
+  color: var(--nm-ink-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.nm-btn-secondary:hover {
+  background: var(--nm-surface-muted);
+  border-color: var(--nm-ink-secondary);
+}
+
+.nm-toast-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--nm-radius);
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+.nm-toast-banner.info {
+  background: var(--nm-primary-soft);
+  color: var(--nm-primary-hover);
+  border: 1px solid rgba(109, 40, 217, 0.2);
+}
+
+.nm-toast-banner.success {
+  background: var(--nm-success-soft);
+  color: #065f46;
+  border: 1px solid rgba(5, 150, 105, 0.2);
+}
+
+.nm-toast-banner.error {
+  background: var(--nm-danger-soft);
+  color: #991b1b;
+  border: 1px solid rgba(220, 38, 38, 0.2);
+}
+
+.nm-empty-state {
+  width: 100%;
+  background: var(--nm-surface);
+  border: 1px dashed var(--nm-border-strong);
+  border-radius: var(--nm-radius-lg);
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--nm-muted);
+}
+
+.nm-empty-state h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+  color: var(--nm-ink);
+}
+
+.nm-empty-state p {
+  margin: 0;
+  font-size: 14px;
 }

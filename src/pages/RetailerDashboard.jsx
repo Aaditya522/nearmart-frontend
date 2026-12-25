@@ -1,13 +1,11 @@
 import React, { useState, useEffect } from "react";
-import "../styles/RetailerDashboard.css";
-import "../styles/Sidebar.css";
+import { useNavigate } from "react-router-dom";
 import AddNewProduct from "../components/Retailer/AddNewProduct/AddNewProduct.jsx";
 import RetailerProducts from "../components/Retailer/RetailerProducts/RetailerProducts.jsx";
 import RetailerOrders from "../components/Retailer/RetailerOrders/RetailerOrders.jsx";
-import { useNavigate } from "react-router-dom";
 import API_URL from "../config/api";
-
-
+import "../styles/RetailerDashboard.css";
+import "../styles/Sidebar.css";
 
 const RetailerDashboard = () => {
   const navigate = useNavigate();
@@ -15,55 +13,38 @@ const RetailerDashboard = () => {
   const [loading, setLoading] = useState(false);
   const [userData, setUserData] = useState(null);
   const [message, setMessage] = useState("");
-
-  const [showProfile, setShowProfile] = useState(false);
-  const [showAddProduct, setShowAddProduct] = useState(false);
-  const [showProducts, setShowProducts] = useState(false);
-  const [showOrders, setShowOrders] = useState(true);
-
+  const [activeTab, setActiveTab] = useState("orders");
   const [authStatus, setAuthStatus] = useState("login");
 
-
-
-  function checkLogInOut() {
+  useEffect(() => {
     fetch(`${API_URL}/me`, {
       method: "GET",
       credentials: "include",
     })
-      .then(res => res.json())
-      .then(data => {
+      .then((res) => res.json())
+      .then((data) => {
         if (data.message === "Not logged in") {
           setAuthStatus("login");
         } else if (data.message === "User authenticated successfully") {
           setAuthStatus("logout");
         }
       })
-      .catch(err => console.log(err));
-  }
-
-  useEffect(() => {
-    checkLogInOut();
+      .catch((err) => console.log(err));
   }, []);
 
-
-
-
   useEffect(() => {
-    if (!showProfile) return;
+    if (activeTab !== "profile") return;
 
     setLoading(true);
-
     fetch(`${API_URL}/userDetails`, {
       credentials: "include",
     })
       .then(async (res) => {
         const data = await res.json();
-
         if (!res.ok) {
           setMessage(data.message || "Not logged in");
           setUserData(null);
-        }
-        else {
+        } else {
           setUserData(data);
           setMessage("");
         }
@@ -73,153 +54,137 @@ const RetailerDashboard = () => {
         setUserData(null);
       })
       .finally(() => setLoading(false));
-  }, [showProfile]);
+  }, [activeTab]);
 
+  const handleAuth = async () => {
+    if (authStatus === "login") {
+      navigate("/login");
+      return;
+    }
 
-  const manageStates = () => {
-    setShowProfile(true);
-    setShowAddProduct(false);
-    setShowProducts(false);
-    setShowOrders(false);
-  }
+    try {
+      const res = await fetch(`${API_URL}/logout`, {
+        method: "POST",
+        credentials: "include",
+      });
 
-  const manageStates2 = () => {
-    setShowProfile(false);
-    setShowAddProduct(true);
-    setShowProducts(false);
-    setShowOrders(false);
-  }
-
-  const manageStates3 = () => {
-    setShowProfile(false);
-    setShowAddProduct(false);
-    setShowProducts(true);
-    setShowOrders(false);
-  }
-
-  const manageStates4 = () => {
-    setShowProfile(false);
-    setShowAddProduct(false);
-    setShowProducts(false);
-    setShowOrders(true);
-  }
+      if (res.ok) {
+        setAuthStatus("login");
+        navigate("/login");
+      } else {
+        const data = await res.json().catch(() => ({}));
+        alert(data.message || "Logout failed");
+      }
+    } catch (err) {
+      console.error("Logout failed", err);
+    }
+  };
 
   return (
-    <div>
-      <div className="container">
-        <div className="left_container">
-
-          {/* SIDEBAR */}
-          <div className="retailer-sidebar">
-            <div className="retailer-sidebar-logo">
-              <img src="/nearmart_logo.png" alt="NearMART" className="retailer-logo-icon" />
-            </div>
-
-            <nav className="retailer-menu">
-
-
-              <div className="retailer-menu-item" onClick={manageStates4}>
-                <span className="retailer-menu-icon">🧩</span>
-                <span>Orders</span>
-              </div>
-
-              <div className="retailer-menu-item" onClick={manageStates3}>
-                <span className="retailer-menu-icon">🏠</span>
-                <span>Products</span>
-              </div>
-
-              <div className="retailer-menu-item" onClick={manageStates2}>
-                <span className="retailer-menu-icon">+</span>
-                <span>Add New Product</span>
-              </div>
-
-              <div className="retailer-menu-item" onClick={manageStates}>
-                <span className="retailer-menu-icon">👤</span>
-                <span> Profile</span>
-              </div>
-            </nav>
-
-            <div className="retailer-sidebar-footer">
-
-              <div
-                className="retailer-logout"
-                onClick={async () => {
-                  if (authStatus === "login") {
-                    navigate("/login");
-                  } else {
-                    try {
-                      const res = await fetch(`${API_URL}/logout`, {
-                        method: "POST",
-                        credentials: "include",
-                      });
-
-                      if (res.ok) {
-                        alert("Logged out successfully.");
-                        setAuthStatus("login");
-                        navigate("/login");
-                      } else {
-                        const data = await res.json().catch(() => ({}));
-                        alert(data.message || "Logout failed");
-                      }
-                    } catch (err) {
-                      console.error("Logout failed", err);
-                    }
-                  }
-                }}
-              >
-                <span>{authStatus}</span>
-              </div>
-            </div>
-          </div>
-          {/* SIDEBAR END */}
-
+    <div className="nm-retailer-layout">
+      <aside className="retailer-sidebar">
+        <div className="retailer-sidebar-logo">
+          <img src="/nearmart_logo.png" alt="NearMART" className="retailer-logo-icon" />
+          <span className="retailer-sidebar-badge">Seller</span>
         </div>
 
-        <div className="right_container">
-          {/* Dashbaord */}
-          {showProducts && <RetailerProducts />}
+        <nav className="retailer-menu" aria-label="Retailer navigation">
+          <button
+            className={`retailer-menu-item ${activeTab === "orders" ? "active" : ""}`}
+            onClick={() => setActiveTab("orders")}
+          >
+            <span className="retailer-menu-icon">📦</span>
+            <span>Orders</span>
+          </button>
 
-          {/* Add-Product Form */}
-          {showAddProduct && <AddNewProduct />}
+          <button
+            className={`retailer-menu-item ${activeTab === "products" ? "active" : ""}`}
+            onClick={() => setActiveTab("products")}
+          >
+            <span className="retailer-menu-icon">🛍️</span>
+            <span>Products</span>
+          </button>
 
-          {showOrders && < RetailerOrders/>}
+          <button
+            className={`retailer-menu-item ${activeTab === "add" ? "active" : ""}`}
+            onClick={() => setActiveTab("add")}
+          >
+            <span className="retailer-menu-icon">➕</span>
+            <span>Add Product</span>
+          </button>
 
-          {/* Profile */}
-          {showProfile && (  
-            <div className="">
-              {loading && <p>Loading profile...</p>}
+          <button
+            className={`retailer-menu-item ${activeTab === "profile" ? "active" : ""}`}
+            onClick={() => setActiveTab("profile")}
+          >
+            <span className="retailer-menu-icon">👤</span>
+            <span>Profile</span>
+          </button>
+        </nav>
 
-              {!loading && message && (
-                <p className="profile-message">{message}</p>
-              )}
+        <div className="retailer-sidebar-footer">
+          <button className="retailer-logout" onClick={handleAuth}>
+            {authStatus === "login" ? "Sign In" : "Logout"}
+          </button>
+        </div>
+      </aside>
 
-              {!loading && userData && (
-                <div className="profile-content">
-                  <img src={`${API_URL}/uploads/${userData.shopImage}`} alt={userData.shopName || userData.name || "Shop"} />
-                  <h3>{userData.name}</h3>
-                  <p><strong>Email:</strong> {userData.email}</p>
-                  <p><strong>Phone:</strong> {userData.phone}</p>
+      <main className="nm-retailer-main">
+        {activeTab === "orders" && <RetailerOrders />}
+        {activeTab === "products" && <RetailerProducts />}
+        {activeTab === "add" && <AddNewProduct />}
 
-                  <p><strong>Address:</strong></p>
+        {activeTab === "profile" && (
+          <div>
+            {loading && (
+              <div className="nm-empty-state">
+                <h3>Loading profile...</h3>
+              </div>
+            )}
 
-                  <p>
-                    {userData.address?.at}, {userData.address?.city} –{" "}
-                    {userData.address?.pincode}
-                  </p>
+            {!loading && message && (
+              <div className="nm-toast-banner error">{message}</div>
+            )}
 
-                  {userData.role === "retailer" && (
-                    <>
-                      <p><strong>Shop:</strong> {userData.shopName}</p>
-                      <p><strong>Category:</strong> {userData.productType}</p>
-                    </>
-                  )}
+            {!loading && userData && (
+              <section className="nm-retailer-profile-card">
+                <div className="nm-retailer-profile-top">
+                  <img
+                    src={`${API_URL}/uploads/${userData.shopImage}`}
+                    alt={userData.shopName || userData.name || "Shop"}
+                  />
+                  <div>
+                    <h2>{userData.shopName || userData.name}</h2>
+                    <p>{userData.name} · {userData.productType}</p>
+                  </div>
                 </div>
-              )}
-            </div>
-          )}
-        </div>
 
-      </div>
+                <div className="nm-retailer-detail-grid">
+                  <div className="nm-retailer-detail-item">
+                    <span>Email</span>
+                    <strong>{userData.email}</strong>
+                  </div>
+                  <div className="nm-retailer-detail-item">
+                    <span>Phone</span>
+                    <strong>{userData.phone}</strong>
+                  </div>
+                  <div className="nm-retailer-detail-item">
+                    <span>Shop Address</span>
+                    <strong>
+                      {userData.address?.at}, {userData.address?.city} —{" "}
+                      {userData.address?.pincode}
+                    </strong>
+                  </div>
+                  <div className="nm-retailer-detail-item">
+                    <span>Category</span>
+                    <strong>{userData.productType}</strong>
+                  </div>
+                </div>
+              </section>
+            )}
+          </div>
+        )}
+      </main>
     </div>
   );
 };

@@ -1,106 +1,138 @@
 import React, { useState, useEffect } from "react";
-import "./NavBar.css";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import API_URL from "../../../config/api";
-
-
-
+import "./NavBar.css";
 
 const NavBar = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [authStatus, setAuthStatus] = useState("login");
+  const [role, setRole] = useState(null);
 
-  function checkLogInOut() {
+  useEffect(() => {
+    let active = true;
+
     fetch(`${API_URL}/me`, {
       method: "GET",
       credentials: "include",
     })
       .then((res) => {
-        if (!res.ok) {
-          setAuthStatus("login");
-          return null;
-        }
+        if (!res.ok) return null;
         return res.json();
       })
       .then((data) => {
+        if (!active) return;
         if (data && data.message === "User authenticated successfully") {
           setAuthStatus("logout");
+          setRole(data.role);
+        } else {
+          setAuthStatus("login");
+          setRole(null);
         }
       })
-      .catch((err) => console.log(err));
-  }
-
-  function checkRole() {
-    fetch(`${API_URL}/me`, {
-      method: "GET",
-      credentials: "include",
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.message === "Not logged in") {
-          navigate("/");
-        } else if (data.message === "User authenticated successfully") {
-          if (data.role === "retailer") {
-            navigate("/retailerDashboard");
-          }
-          if (data.role === "admin") {
-            navigate("/adminDashboard");
-          }
-          if (data.role === "user") {
-            navigate("/home");
-          }
+      .catch(() => {
+        if (active) {
+          setAuthStatus("login");
+          setRole(null);
         }
-      })
-      .catch((err) => console.log(err));
-  }
+      });
 
-  useEffect(() => {
-    checkLogInOut();
-  }, []);
+    return () => {
+      active = false;
+    };
+  }, [location.pathname]);
 
-return (
-  <div className="promo-banner">
-    <div>
-      <img src="/nearmart_logo.png" className="logo" alt="NearMART" />
-    </div>
+  const goHome = () => {
+    if (role === "retailer") navigate("/retailerDashboard");
+    else if (role === "admin") navigate("/adminDashboard");
+    else navigate("/home");
+  };
 
-    <div className="buttons">
+  const handleAuthAction = async () => {
+    if (authStatus === "login") {
+      navigate("/login");
+      return;
+    }
 
-      <button onClick={checkRole}>Home</button>
+    try {
+      const res = await fetch(`${API_URL}/logout`, {
+        method: "POST",
+        credentials: "include",
+      });
 
-      <button //login-logout button
-        onClick={async () => {
+      if (res.ok) {
+        setAuthStatus("login");
+        setRole(null);
+        navigate("/login");
+      } else {
+        const data = await res.json().catch(() => ({}));
+        alert(data.message || "Logout failed");
+      }
+    } catch (err) {
+      console.error("Logout failed", err);
+    }
+  };
 
-          if (authStatus === "login") {
-            navigate("/login");
-          }
-          else {
-            try {
-              const res = await fetch(`${API_URL}/logout`, {
-                method: "POST",
-                credentials: "include"
-              });
+  const isActive = (path) => location.pathname === path;
 
-              if (res.ok) {
-                alert("logged out Succesful.");
-                setAuthStatus("login");
-                navigate("/login");
-              } else {
-                const data = await res.json().catch(() => ({}));
-                alert(data.message || "Logout failed");
-              }
+  return (
+    <header className="nm-navbar">
+      <div className="nm-navbar-inner">
+        <button className="nm-brand" onClick={goHome} aria-label="NearMART Home">
+          <img src="/nearmart_logo.png" alt="NearMART" />
+        </button>
 
-            } catch (err) {
-              console.error("Logout failed", err);
-            }
-          }
+        <nav className="nm-nav-links" aria-label="Primary">
+          <button
+            className={`nm-nav-link ${isActive("/home") ? "active" : ""}`}
+            onClick={goHome}
+          >
+            Home
+          </button>
 
-        }}
-      >{authStatus}</button>
+          {(!role || role === "user") && (
+            <>
+              <button
+                className={`nm-nav-link ${isActive("/cart") ? "active" : ""}`}
+                onClick={() => navigate("/cart")}
+              >
+                Cart
+              </button>
+              <button
+                className={`nm-nav-link ${isActive("/myOrders") ? "active" : ""}`}
+                onClick={() => navigate("/myOrders")}
+              >
+                Orders
+              </button>
+            </>
+          )}
 
-    </div>
-  </div>
-);
+          {authStatus === "logout" && (
+            <button
+              className={`nm-nav-link ${isActive("/profile") ? "active" : ""}`}
+              onClick={() => navigate("/profile")}
+            >
+              Profile
+            </button>
+          )}
+        </nav>
+
+        <div className="nm-nav-actions">
+          {role && (
+            <span className="nm-role-pill">
+              {role === "user" ? "Customer" : role}
+            </span>
+          )}
+          <button
+            className={`nm-nav-auth-btn ${authStatus}`}
+            onClick={handleAuthAction}
+          >
+            {authStatus === "login" ? "Sign In" : "Logout"}
+          </button>
+        </div>
+      </div>
+    </header>
+  );
 };
 
 export default NavBar;

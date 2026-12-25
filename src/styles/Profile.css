@@ -1,0 +1,236 @@
+.nm-profile-page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 28px 20px 100px;
+}
+
+.nm-profile-hero {
+  background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 55%, #7c3aed 100%);
+  color: #ffffff;
+  border-radius: var(--nm-radius-xl);
+  padding: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  box-shadow: var(--nm-shadow-md);
+  margin-bottom: 24px;
+}
+
+.nm-profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.nm-profile-avatar {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  border: 3px solid rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+  font-size: 30px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: uppercase;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.nm-profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nm-profile-identity h1 {
+  margin: 0 0 4px;
+  font-size: 24px;
+  font-weight: 800;
+  text-transform: capitalize;
+}
+
+.nm-profile-identity p {
+  margin: 0;
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.nm-profile-badge {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.nm-profile-hero-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.nm-profile-hero-btn {
+  padding: 10px 16px;
+  border-radius: var(--nm-radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.nm-profile-hero-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.nm-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.nm-profile-card {
+  background: var(--nm-surface);
+  border: 1px solid var(--nm-border);
+  border-radius: var(--nm-radius-lg);
+  padding: 24px;
+  box-shadow: var(--nm-shadow-sm);
+}
+
+.nm-profile-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  gap: 12px;
+}
+
+.nm-profile-card-header h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--nm-ink);
+}
+
+.nm-field-row {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--nm-surface-muted);
+}
+
+.nm-field-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.nm-field-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nm-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.nm-field-value {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--nm-ink);
+  word-break: break-word;
+}
+
+.nm-pin-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.nm-pin-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--nm-primary-soft);
+  color: var(--nm-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.nm-quick-links {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.nm-quick-link-card {
+  background: var(--nm-surface);
+  border: 1px solid var(--nm-border);
+  border-radius: var(--nm-radius-lg);
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: var(--nm-shadow-sm);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.nm-quick-link-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--nm-shadow);
+  border-color: var(--nm-primary);
+}
+
+.nm-quick-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--nm-radius);
+  background: var(--nm-primary-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.nm-quick-link-card strong {
+  display: block;
+  font-size: 15px;
+  color: var(--nm-ink);
+  margin-bottom: 2px;
+}
+
+.nm-quick-link-card span {
+  font-size: 12px;
+  color: var(--nm-muted);
+}
+
+@media (max-width: 768px) {
+  .nm-profile-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .nm-quick-links {
+    grid-template-columns: 1fr;
+  }
+
+  .nm-profile-hero {
+    padding: 20px;
+  }
+
+  .nm-profile-identity h1 {
+    font-size: 20px;
+  }
+}

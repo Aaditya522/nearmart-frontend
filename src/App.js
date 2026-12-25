@@ -12,6 +12,7 @@ import OrderSummary from "./pages/OrderSummary.jsx";
 import Payment from "./pages/Payment.jsx";
 import OrderSuccess from "./pages/OrderSuccess.jsx";
 import OrderHistory from "./pages/OrderHistory.jsx";
+import Profile from "./pages/Profile.jsx";
 
 
 // auth
@@ -81,6 +82,16 @@ function App() {
           <ProtectedRoute
             element={<OrderHistory />}
             allowedRoles={["user"]}
+          />
+        }
+      />
+
+      <Route
+        path="/profile"
+        element={
+          <ProtectedRoute
+            element={<Profile />}
+            allowedRoles={["user", "retailer", "admin"]}
           />
         }
       />

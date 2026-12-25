@@ -1,82 +1,92 @@
 import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import "../styles/Home.css";
-
+import { useParams, useNavigate } from "react-router-dom";
 import NavBar from "../components/common/NavBar/NavBar.jsx";
 import Footer from "../components/common/Footer/Footer.jsx";
-
 import FilteredProducts from "../components/Customer/FilteredProducts";
 import NearbyRetailers from "../components/Customer/NearbyRetailers";
 import API_URL from "../config/api";
-
+import "../styles/Home.css";
 
 const Home2 = () => {
-    const [retailer, setRetailer] = useState(null);
-    const { retailerId } = useParams();
+  const navigate = useNavigate();
+  const [retailer, setRetailer] = useState(null);
+  const { retailerId } = useParams();
 
-    useEffect(() => {
-        const retailerDetails = async () => {
-            try {
-                const res = await fetch(`${API_URL}/retailerDetails/${retailerId}`,
-                    {credentials: "include"}
-                );
-                console.log("Status:", res.status);
+  useEffect(() => {
+    const retailerDetails = async () => {
+      try {
+        const res = await fetch(`${API_URL}/retailerDetails/${retailerId}`, {
+          credentials: "include",
+        });
 
-                const data = await res.json();
-                console.log("Retailer API response:", data);
-
-                if (!res.ok) {
-                    setRetailer(null);
-                    return;
-                }
-
-                setRetailer(data);
-            } catch (err) {
-                console.error("Fetch error:", err);
-            }
-        };
-
-        if (retailerId) {
-            retailerDetails();
+        const data = await res.json();
+        if (!res.ok) {
+          setRetailer(null);
+          return;
         }
-    }, [retailerId]);
+        setRetailer(data);
+      } catch (err) {
+        console.error("Fetch error:", err);
+      }
+    };
 
-    return (
-        <>
-            <NavBar />
-            <div className="container1">
-                {retailer ? <div className="details">
+    if (retailerId) {
+      retailerDetails();
+    }
+  }, [retailerId]);
 
-                    <div className="image_div">
-                        <img src={`${API_URL}/uploads/${retailer.shopImage}`} alt={retailer.shopName} className="image" />
-                    </div>
+  return (
+    <div className="nm-page-shell">
+      <NavBar />
 
-                    <div className="main-details">
-                        <h1>{retailer.shopName}</h1>
-                    </div>
+      <main className="nm-container">
+        <button
+          className="nm-btn-secondary nm-shop-back-btn"
+          onClick={() => navigate("/home")}
+        >
+          ← Back to Marketplace
+        </button>
 
-                </div> : <h3>Loading...</h3>}
-                <FilteredProducts retailerId={retailerId} />
-                <NearbyRetailers />
-
-                {retailer ? <div className="address">
-                    <div className="category">
-                        <h3>Category:</h3>
-                        <p>{retailer.productType}</p>
-                    </div>
-
-                    <br/>
-
-                    <div>
-                        <h3>Shop Address: </h3>
-                        <p>{retailer.address.at}, {retailer.address.city}</p>
-                        <p>{retailer.address.pincode}</p>
-                    </div>
-                </div> : <h3>Loading...</h3>}
+        {retailer ? (
+          <section className="nm-shop-banner">
+            <div className="nm-shop-banner-img">
+              <img
+                src={`${API_URL}/uploads/${retailer.shopImage}`}
+                alt={retailer.shopName}
+              />
             </div>
-            <Footer />
-        </>
-    );
+
+            <div className="nm-shop-banner-info">
+              <span className="nm-shop-category-tag">{retailer.productType}</span>
+              <h1>{retailer.shopName}</h1>
+              <p>
+                📍 {retailer.address?.at}, {retailer.address?.city} —{" "}
+                {retailer.address?.pincode}
+              </p>
+            </div>
+          </section>
+        ) : (
+          <div className="nm-empty-state" style={{ marginBottom: 20 }}>
+            <h3>Loading shop details...</h3>
+          </div>
+        )}
+
+        <div className="nm-section-header">
+          <div>
+            <h2>Shop Products</h2>
+            <p>Browse and add items from this retailer</p>
+          </div>
+        </div>
+        <FilteredProducts retailerId={retailerId} />
+
+        <div style={{ marginTop: 32 }}>
+          <NearbyRetailers />
+        </div>
+      </main>
+
+      <Footer />
+    </div>
+  );
 };
 
 export default Home2;

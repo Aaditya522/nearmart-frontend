@@ -1,81 +1,88 @@
 import React, { useEffect, useState } from "react";
-import "./NearbyRetailers.css";
 import { useNavigate } from "react-router-dom";
 import API_URL from "../../config/api";
-
-
+import "./NearbyRetailers.css";
 
 const NearbyRetailers = () => {
-    const [retailers, setRetailers] = useState([]);
-    const [search, setSearch] = useState("");
+  const [retailers, setRetailers] = useState([]);
+  const [search, setSearch] = useState("");
+  const navigate = useNavigate();
 
-    const navigate = useNavigate();
-
+  useEffect(() => {
     const loadRetailers = async () => {
-        try {
-            const res = await fetch(`${API_URL}/nearbyretailers`, {
-                credentials: "include"
-            });
+      try {
+        const res = await fetch(`${API_URL}/nearbyretailers`, {
+          credentials: "include",
+        });
 
-            const data = await res.json();
-
-            if (!Array.isArray(data)) {
-                console.error("Expected array, got:", data);
-                setRetailers([]);
-                return;
-            }
-
-            setRetailers(data);
-
-        } catch (err) {
-            console.error("Failed to fetch Retailers", err);
+        const data = await res.json();
+        if (!Array.isArray(data)) {
+          setRetailers([]);
+          return;
         }
+        setRetailers(data);
+      } catch (err) {
+        console.error("Failed to fetch Retailers", err);
+      }
     };
 
-    useEffect(() => {
-        loadRetailers();
-    }, []);
+    loadRetailers();
+  }, []);
 
-    // 🔍 Filter logic
-    const filteredRetailers = retailers.filter((r) =>
-        r.shopName.toLowerCase().includes(search.toLowerCase())
-    );
+  const filteredRetailers = retailers.filter((r) =>
+    r.shopName?.toLowerCase().includes(search.toLowerCase())
+  );
 
-
-    const retailerProducts = async (retailerId) => {
-        console.log("Retailer ID:", retailerId);
-        navigate(`/home2/${retailerId}`);
-    };
-
-
-    return (
-        <div className="retailers-container">
-            <div className="top_bar">
-                <h2>Filter via Shop Name:</h2>
-                <input type="text" placeholder="Search retailer by name..." value={search} onChange={(e) => setSearch(e.target.value)} className="retailer_search" />
-            </div>
-
-
-            {filteredRetailers.length === 0 && (
-                <p>No Retailer Found</p>
-            )}
-
-            <div className="retailers">
-                {filteredRetailers.map((r) => (
-                    <div className="card" key={r._id} onClick={()=>{retailerProducts(r._id)}}>
-                        
-                        <div className="image_container">
-                            <img src={`${API_URL}/uploads/${r.shopImage}`} alt={r.shopName} className="image"/>
-                        </div>
-                        <div className="title">
-                            <span>{r.shopName}</span>
-                        </div>
-
-                    </div>
-                ))}
-            </div>
+  return (
+    <section className="nm-retailers-section">
+      <div className="nm-retailers-header">
+        <div>
+          <h2>Nearby Retailers</h2>
+          <p>
+            {retailers.length > 0
+              ? `${retailers.length} approved store${retailers.length > 1 ? "s" : ""} serving your pincode`
+              : "Explore local shops around you"}
+          </p>
         </div>
-    );
+
+        <input
+          type="text"
+          placeholder="Search shops by name..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="nm-retailer-search"
+        />
+      </div>
+
+      {filteredRetailers.length === 0 ? (
+        <div className="nm-empty-state">
+          <h3>No retailers found</h3>
+          <p>Try a different shop name or update your delivery pincode in Profile.</p>
+        </div>
+      ) : (
+        <div className="nm-retailers-grid">
+          {filteredRetailers.map((r) => (
+            <div
+              className="nm-retailer-tile"
+              key={r._id}
+              onClick={() => navigate(`/home2/${r._id}`)}
+            >
+              <div className="nm-retailer-tile-img">
+                <img
+                  src={`${API_URL}/uploads/${r.shopImage}`}
+                  alt={r.shopName}
+                />
+              </div>
+              <div className="nm-retailer-tile-name">{r.shopName}</div>
+              <span className="nm-retailer-tile-cat">
+                {r.productType || "Local Store"}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
 };
 
 export default NearbyRetailers;

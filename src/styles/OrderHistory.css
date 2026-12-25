@@ -1,63 +1,97 @@
 .order-history {
-  padding: 10px;
-  width:100%;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 28px 20px 100px;
+  width: 100%;
+}
+
+.order-history h1 {
+  margin: 0 0 20px;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--nm-ink);
+  letter-spacing: -0.02em;
 }
 
 .order-history-table {
   width: 100%;
-  border-collapse: collapse;
-  margin: 20px 0px;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--nm-surface);
+  border: 1px solid var(--nm-border);
+  border-radius: var(--nm-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--nm-shadow-sm);
 }
 
 .order-history-table th,
 .order-history-table td {
-  border: 1px solid #232323;
-  padding: 10px;
+  padding: 14px 16px;
   text-align: left;
-  max-width:50px;
-    overflow-y: auto;
-  overflow-x: auto;
+  font-size: 14px;
+  border-bottom: 1px solid var(--nm-surface-muted);
 }
 
 .order-history-table th {
-  background-color: #161616;
-  color: aliceblue;
+  background: var(--nm-bg);
+  color: var(--nm-muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
-.order-history-table td {
-  overflow-y: auto;
-  overflow-x: auto;
+.order-history-table tr:last-child td {
+  border-bottom: none;
 }
 
 .order-history-table button {
-  padding: 6px 12px;
+  padding: 7px 14px;
+  border: none;
+  border-radius: var(--nm-radius-sm);
+  background: var(--nm-primary-soft);
+  color: var(--nm-primary);
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
 }
 
-/* Status badges */
-.status.confirmed {
-  color: #1e8e5a;
-  font-weight: 600;
+.order-history-table button:hover {
+  background: var(--nm-primary);
+  color: #ffffff;
 }
 
-.status.pending {
-  color: #c77800;
-  font-weight: 600;
+.status,
+.payment {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
 }
 
-.status.cancelled {
-  color: #b42318;
-  font-weight: 600;
-}
-
+.status.confirmed,
 .payment.paid {
-  color: #1e8e5a;
+  background: var(--nm-success-soft);
+  color: var(--nm-success);
 }
 
+.status.placed,
+.status.pending,
 .payment.pending {
-  color: #c77800;
+  background: var(--nm-warning-soft);
+  color: var(--nm-warning);
 }
 
+.status.cancelled,
 .payment.failed {
-  color: #b42318;
+  background: var(--nm-danger-soft);
+  color: var(--nm-danger);
+}
+
+@media (max-width: 768px) {
+  .order-history-table {
+    display: block;
+    overflow-x: auto;
+  }
 }
