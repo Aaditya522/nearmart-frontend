@@ -25,7 +25,9 @@ npm.cmd start
 ## Environment Variables
 
 See `.env.example`:
-- `REACT_APP_API_URL` — backend API base URL with no trailing slash (e.g. `http://localhost:5000` locally, `https://<your-render-service>.onrender.com` on Vercel)
+- `REACT_APP_API_URL` — backend API base URL with no trailing slash:
+  - Locally: `http://localhost:5000`
+  - On Vercel: `/backend` (proxied same-origin to `https://nearmart-backend-1.onrender.com` via `vercel.json` so session cookies are first-party and work even when browsers block third-party cookies)
 
 > `.env` is gitignored and must not be committed. Configure `REACT_APP_API_URL` directly in Vercel Project Settings → Environment Variables.
 
