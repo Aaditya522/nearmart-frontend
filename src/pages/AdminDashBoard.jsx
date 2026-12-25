@@ -4,9 +4,9 @@ import NavBar from "../components/common/NavBar/NavBar.jsx";
 
 const Dashboard = () => {
   return (
-    <div>
-        <NavBar/>
-        <AllUsers/>
+    <div className="min-h-screen bg-slate-50">
+      <NavBar />
+      <AllUsers />
     </div>
   );
 };

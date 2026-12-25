@@ -1,7 +1,6 @@
 import { useState } from "react";
 import API_URL from "../../../config/api";
 
-
 const AddNewProduct = () => {
   const [formData, setFormData] = useState({
     productName: "",
@@ -9,7 +8,7 @@ const AddNewProduct = () => {
     category: "",
     imageUrl: "",
     description: "",
-    quantity: ""
+    quantity: "",
   });
 
   const [loading, setLoading] = useState(false);
@@ -19,7 +18,7 @@ const AddNewProduct = () => {
   const handleChange = (e) => {
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value
+      [e.target.name]: e.target.value,
     });
   };
 
@@ -28,29 +27,22 @@ const AddNewProduct = () => {
     setMessage("");
     setError("");
 
-    const {
-      productName,
-      price,
-      category,
-      imageUrl,
-      description,
-      quantity
-    } = formData;
+    const { productName, price, category, imageUrl, description, quantity } =
+      formData;
 
     if (
       !productName ||
-      !price ||
+      price === "" ||
       !category ||
       !imageUrl ||
       !description ||
-      !quantity
+      quantity === ""
     ) {
-      setError("All fields are required");
+      setError("All fields are required.");
       return;
     }
 
     setLoading(true);
-
     try {
       const res = await fetch(`${API_URL}/addNewProduct`, {
         method: "POST",
@@ -62,24 +54,23 @@ const AddNewProduct = () => {
           category,
           imageUrl,
           description,
-          quantity: Number(quantity)
-        })
+          quantity: Number(quantity),
+        }),
       });
 
       const data = await res.json();
-
       if (!res.ok) {
         throw new Error(data.message || "Failed to add product");
       }
 
-      setMessage("✅ Product added successfully");
+      setMessage("Product added to your inventory successfully!");
       setFormData({
         productName: "",
         price: "",
         category: "",
         imageUrl: "",
         description: "",
-        quantity: ""
+        quantity: "",
       });
     } catch (err) {
       setError(err.message);
@@ -89,114 +80,146 @@ const AddNewProduct = () => {
   };
 
   return (
-    <div style={styles.container}>
-      <h1 style={styles.heading}>Add New Product</h1>
+    <div style={{ maxWidth: 760 }}>
+      <div className="mb-4">
+        <h1 className="h3 fw-bold text-dark mb-1">Add New Product</h1>
+        <p className="text-secondary small mb-0">
+          List a new item so nearby customers can discover and order it.
+        </p>
+      </div>
 
-      <form onSubmit={handleSubmit} style={styles.form}>
-        <input style={styles.input} type="text" name="productName" placeholder="Product Name" value={formData.productName} onChange={handleChange} />
+      <div className="card border-0 shadow-sm rounded-4 p-4">
+        <form onSubmit={handleSubmit}>
+          <div className="row g-3">
+            <div className="col-12">
+              <label className="form-label fw-semibold small text-secondary">
+                Product Name
+              </label>
+              <input
+                className="form-control"
+                type="text"
+                name="productName"
+                placeholder="e.g., Fresh Organic Milk 1L"
+                value={formData.productName}
+                onChange={handleChange}
+                required
+              />
+            </div>
 
-        <input style={styles.input} type="number" min="1" name="price" placeholder="Price (₹)" value={formData.price} onChange={handleChange} />
+            <div className="col-sm-4">
+              <label className="form-label fw-semibold small text-secondary">
+                Price (₹)
+              </label>
+              <input
+                className="form-control"
+                type="number"
+                min="0"
+                name="price"
+                placeholder="0"
+                value={formData.price}
+                onChange={handleChange}
+                required
+              />
+            </div>
 
-        <input style={styles.input} type="number" name="quantity" placeholder="Quantity" min="1" value={formData.quantity} onChange={handleChange} />
+            <div className="col-sm-4">
+              <label className="form-label fw-semibold small text-secondary">
+                Quantity
+              </label>
+              <input
+                className="form-control"
+                type="number"
+                min="0"
+                name="quantity"
+                placeholder="0"
+                value={formData.quantity}
+                onChange={handleChange}
+                required
+              />
+            </div>
 
-        <input style={styles.input} type="text" name="category" placeholder="Category" value={formData.category} onChange={handleChange} />
+            <div className="col-sm-4">
+              <label className="form-label fw-semibold small text-secondary">
+                Category
+              </label>
+              <input
+                className="form-control"
+                type="text"
+                name="category"
+                placeholder="e.g., Dairy"
+                value={formData.category}
+                onChange={handleChange}
+                required
+              />
+            </div>
 
-        <input style={styles.input} type="text" name="imageUrl" placeholder="Image URL" value={formData.imageUrl} onChange={handleChange} />
+            <div className="col-12">
+              <label className="form-label fw-semibold small text-secondary">
+                Image URL
+              </label>
+              <input
+                className="form-control"
+                type="url"
+                name="imageUrl"
+                placeholder="https://example.com/product.jpg"
+                value={formData.imageUrl}
+                onChange={handleChange}
+                required
+              />
+              {formData.imageUrl && (
+                <div className="mt-2 p-2 bg-light rounded-3 border d-inline-flex">
+                  <img
+                    src={formData.imageUrl}
+                    alt="Preview"
+                    style={{ height: 80, width: 80, objectFit: "contain" }}
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                    }}
+                  />
+                </div>
+              )}
+            </div>
 
-        <textarea
-          style={styles.textarea}
-          name="description"
-          placeholder="About product..."
-          value={formData.description}
-          onChange={handleChange}
-          rows={4}
-        />
+            <div className="col-12">
+              <label className="form-label fw-semibold small text-secondary">
+                Description
+              </label>
+              <textarea
+                className="form-control"
+                name="description"
+                placeholder="Describe brand, size, quality, or key details..."
+                value={formData.description}
+                onChange={handleChange}
+                rows={4}
+                required
+              />
+            </div>
 
-        <button style={styles.button} type="submit" disabled={loading}>
-          {loading ? "Adding..." : "Add Product"}
-        </button>
-      </form>
+            <div className="col-12 pt-2">
+              <button
+                type="submit"
+                disabled={loading}
+                className="nm-btn-primary px-4 py-2"
+              >
+                {loading ? "Adding Product..." : "+ Add Product"}
+              </button>
+            </div>
+          </div>
+        </form>
 
-      {message && <p style={styles.success}>{message}</p>}
-      {error && <p style={styles.error}>{error}</p>}
+        {message && (
+          <div className="alert alert-success mt-3 mb-0 rounded-3 small fw-semibold">
+            {message}
+          </div>
+        )}
+        {error && (
+          <div className="alert alert-danger mt-3 mb-0 rounded-3 small fw-semibold">
+            {error}
+          </div>
+        )}
+      </div>
     </div>
   );
 };
-
-
-const styles = {
-  container: {
-    width:"95%",
-    margin: "40px auto",
-    padding: "25px",
-    backgroundColor: "#ffffff",
-    borderRadius: "12px",
-    boxShadow: "0 10px 30px rgba(0,0,0,0.08)",
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center"
-  },
-
-  heading: {
-    marginBottom: "20px",
-    fontWeight: "600",
-    color: "#333"
-  },
-
-  form: {
-    width: "100%",
-    display: "flex",
-    flexDirection: "column",
-    gap: "14px"
-  },
-
-  input: {
-    width: "100%",
-    height: "44px",
-    padding: "0 12px",
-    fontSize: "14px",
-    borderRadius: "8px",
-    border: "1px solid #d0d0d0",
-    outline: "none"
-  },
-
-  textarea: {
-    width: "100%",
-    minHeight: "90px",
-    padding: "10px 12px",
-    fontSize: "14px",
-    borderRadius: "8px",
-    border: "1px solid #d0d0d0",
-    resize: "vertical",
-    outline: "none"
-  },
-
-  button: {
-    height: "46px",
-    marginTop: "10px",
-    backgroundColor: "#111827",
-    color: "#fff",
-    border: "none",
-    borderRadius: "10px",
-    fontSize: "15px",
-    fontWeight: "500",
-    cursor: "pointer",
-    transition: "background 0.3s"
-  },
-
-  success: {
-    marginTop: "15px",
-    color: "#16a34a",
-    fontWeight: "500"
-  },
-
-  error: {
-    marginTop: "15px",
-    color: "#dc2626",
-    fontWeight: "500"
-  }
-};
-
-
 
 export default AddNewProduct;

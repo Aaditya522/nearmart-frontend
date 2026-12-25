@@ -1,3 +1,6 @@
+@tailwind components;
+@tailwind utilities;
+
 :root {
   --nm-bg: #f8fafc;
   --nm-surface: #ffffff;
