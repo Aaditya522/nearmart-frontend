@@ -138,7 +138,7 @@
   margin-top: 10px;
 }
 
-h1 {
+.admin-container h1 {
   text-align: center;
   margin-bottom: 20px;
 }
@@ -206,7 +206,7 @@ h1 {
 }
 
 
-button {
+.admin-container button {
   padding: 8px 12px;
   background: #45980d;
   color: white;
@@ -215,7 +215,7 @@ button {
   border-radius: 5px;
 }
 
-button:hover {
+.admin-container button:hover {
   background: #0056b3;
 }
 
