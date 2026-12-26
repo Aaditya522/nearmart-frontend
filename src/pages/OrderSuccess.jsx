@@ -1,45 +1,44 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import { Card, Button, Banner } from "@astryxdesign/core";
+import NavBar from "../components/common/NavBar/NavBar";
+import Footer from "../components/common/Footer/Footer";
 
 const OrderSuccess = () => {
   const navigate = useNavigate();
 
   return (
-    <div style={{  minHeight: "100vh",display: "flex",alignItems: "center",justifyContent: "center",background: "#f5f7fa",}} >
-      <div style={{background: "#fff",padding: "40px",borderRadius: "10px",boxShadow: "0 4px 12px rgba(0,0,0,0.1)",textAlign: "center",maxWidth: "420px",width: "100%",}}>
-        <h1 style={{ color: "#2ecc71", marginBottom: "10px" }}>✅ Order Successful</h1>
+    <div className="nm-page-shell">
+      <NavBar />
 
-        <p style={{ fontSize: "16px", marginBottom: "20px" }}>
-          Thank you for your purchase!  
-          Your order has been placed successfully.
-        </p>
+      <main className="container py-5" style={{ maxWidth: 520 }}>
+        <Card elevation="low" padding={6}>
+          <div className="d-flex flex-column gap-4 text-center">
+            <Banner
+              status="success"
+              title="Order placed successfully!"
+              description="Thank you for shopping local with NearMART. You can track your order status anytime in Order History."
+            />
 
-        <div style={{ marginBottom: "20px", color: "#555" }}>
-          <p>You will receive updates about your order status.</p>
-        </div>
+            <div className="d-flex flex-wrap gap-2 justify-content-center">
+              <Button
+                variant="primary"
+                size="lg"
+                label="Continue Shopping"
+                onClick={() => navigate("/home")}
+              />
+              <Button
+                variant="secondary"
+                size="lg"
+                label="View My Orders"
+                onClick={() => navigate("/myOrders")}
+              />
+            </div>
+          </div>
+        </Card>
+      </main>
 
-        <div style={{ display: "flex", gap: "10px", justifyContent: "center" }}>
-          <button onClick={() => navigate("/")}
-            style={{
-              padding: "10px 18px",
-              border: "none",
-              borderRadius: "6px",
-              background: "#3498db",
-              color: "#fff",
-              cursor: "pointer",
-            }}> Continue Shopping </button>
-
-          <button onClick={() => navigate("/cart")}
-            style={{
-              padding: "10px 18px",
-              border: "1px solid #ccc",
-              borderRadius: "6px",
-              background: "#191616ff",
-              color: "#fff",
-              cursor: "pointer",
-            }}> View Cart </button>
-        </div>
-      </div>
+      <Footer />
     </div>
   );
 };

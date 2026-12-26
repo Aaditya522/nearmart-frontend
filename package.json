@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
+    "@astryxdesign/core": "^0.7.36",
+    "@astryxdesign/theme-neutral": "^0.7.36",
+    "@stylexjs/stylex": "^0.19.2",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",
@@ -31,7 +34,9 @@
     "moduleNameMapper": {
       "^react-router-dom$": "<rootDir>/node_modules/react-router-dom/dist/index.js",
       "^react-router/dom$": "<rootDir>/node_modules/react-router/dist/development/dom-export.js",
-      "^react-router$": "<rootDir>/node_modules/react-router/dist/development/index.js"
+      "^react-router$": "<rootDir>/node_modules/react-router/dist/development/index.js",
+      "^@astryxdesign/core$": "<rootDir>/src/__mocks__/astryxCore.js",
+      "^@astryxdesign/theme-neutral$": "<rootDir>/src/__mocks__/astryxThemeNeutral.js"
     }
   },
   "browserslist": {
@@ -47,6 +52,7 @@
     ]
   },
   "devDependencies": {
+    "@astryxdesign/cli": "^0.7.36",
     "tailwindcss": "^3.4.17"
   }
 }

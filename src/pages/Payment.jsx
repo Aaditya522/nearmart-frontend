@@ -1,99 +1,92 @@
-import React from "react";
+import React, { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import "../styles/OrderSummary.css";
-
+import { Card, Button, Banner } from "@astryxdesign/core";
+import NavBar from "../components/common/NavBar/NavBar";
+import Footer from "../components/common/Footer/Footer";
 import API_URL from "../config/api";
-
-
-// const Payment = () => {
-//   const { orderId } = useParams();
-//   const navigate = useNavigate();
-
-//   useEffect(() => {
-//     startPayment();
-//   }, []);
-
-//   const startPayment = async () => {
-//     const res = await fetch(`${API_URL}/createPaymentOrder`, {
-//       method: "POST",
-//       credentials: "include",
-//       headers: { "Content-Type": "application/json" },
-//       body: JSON.stringify({ orderId })
-//     });
-
-//     const data = await res.json();
-
-//     const options = {
-//       key: data.key,
-//       amount: data.amount,
-//       currency: data.currency,
-//       name: "NearMART",
-//       description: "Order Payment",
-//       order_id: data.razorpayOrderId,
-//       handler: async function (response) {
-//         await fetch("http://localhost:5000/verifyPayment", {
-//           method: "POST",
-//           credentials: "include",
-//           headers: { "Content-Type": "application/json" },
-//           body: JSON.stringify({
-//             orderId,
-//             razorpay_order_id: response.razorpay_order_id,
-//             razorpay_payment_id: response.razorpay_payment_id,
-//             razorpay_signature: response.razorpay_signature
-//           })
-//         });
-
-//         navigate("/order-success");
-//       },
-//       theme: { color: "#3399cc" }
-//     };
-
-//     const rzp = new window.Razorpay(options);
-//     rzp.open();
-//   };
-
-//   return <p>Redirecting to payment...</p>;
-// };
-
-
 
 const Payment = () => {
   const { orderId } = useParams();
   const navigate = useNavigate();
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handlePayment = async () => {
-    const res = await fetch(`${API_URL}/mockPayment`, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ orderId }),
-    });
+    setIsLoading(true);
+    setError("");
+    try {
+      const res = await fetch(`${API_URL}/mockPayment`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId }),
+      });
 
-    if (!res.ok) {
-      alert("Payment failed");
-      return;
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.message || "Payment failed. Please try again.");
+        return;
+      }
+
+      navigate("/order-success");
+    } catch (err) {
+      setError("Network error while processing payment.");
+    } finally {
+      setIsLoading(false);
     }
-
-    navigate("/order-success");
   };
 
   return (
-    <div className="order-summary-page">
-      <div className="order-card">
-        <h1>Payment</h1>
+    <div className="nm-page-shell">
+      <NavBar />
 
-        <div className="order-row">
-          <span>Order ID</span>
-          <span>{orderId}</span>
-        </div>
+      <main className="container py-5" style={{ maxWidth: 520 }}>
+        <Card elevation="low" padding={6}>
+          <div className="d-flex flex-column gap-4">
+            <div>
+              <h1 className="h4 fw-bold text-dark mb-1">Complete Payment</h1>
+              <p className="text-secondary small mb-0">
+                Demo checkout gateway is enabled for safe testing.
+              </p>
+            </div>
 
-        <div className="order-row">
-          <span>Payment Mode</span>
-          <span>Demo Gateway</span>
-        </div>
+            {error && (
+              <Banner status="error" title="Payment failed" description={error} />
+            )}
 
-        <button onClick={handlePayment}>Pay Now</button>
-      </div>
+            <div className="bg-light rounded-3 p-3 border d-flex flex-column gap-2">
+              <div className="d-flex justify-content-between small">
+                <span className="text-secondary fw-semibold">Order ID</span>
+                <span className="font-monospace text-dark">{orderId}</span>
+              </div>
+              <div className="d-flex justify-content-between small">
+                <span className="text-secondary fw-semibold">Payment Mode</span>
+                <span className="fw-semibold text-dark">Demo Gateway</span>
+              </div>
+            </div>
+
+            <div className="d-flex flex-column gap-2">
+              <Button
+                variant="primary"
+                size="lg"
+                label={isLoading ? "Processing…" : "Pay Now"}
+                isLoading={isLoading}
+                onClick={handlePayment}
+                width="100%"
+              />
+              <Button
+                variant="ghost"
+                label="Cancel"
+                onClick={() => navigate(`/order/${orderId}`)}
+                isDisabled={isLoading}
+                width="100%"
+              />
+            </div>
+          </div>
+        </Card>
+      </main>
+
+      <Footer />
     </div>
   );
 };
